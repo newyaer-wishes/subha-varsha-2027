@@ -47,6 +47,10 @@
   .wish { min-height: 5.2em; max-width: 34em; margin: 0; pointer-events: auto; }
   .wish h2 { margin: 0 0 4px; font: italic 600 1.4rem var(--display); color: var(--gold); }
   .wish p { margin: 0; font-weight: 300; line-height: 1.6; color: var(--ink); }
+  .float { position: fixed; z-index: 2; max-width: 15em; transform: translate(-50%, -50%); text-align: center; pointer-events: none;
+    font: 600 clamp(1.1rem, 3.6vw, 1.6rem)/1.35 "Noto Serif Kannada", var(--display); color: var(--ink);
+    text-shadow: 0 0 14px rgba(255,200,87,.8), 0 2px 10px rgba(0,0,0,.6); animation: floatwish 4.2s ease-out forwards; }
+  @keyframes floatwish { 0% { opacity: 0; margin-top: 20px; } 15% { opacity: 1; } 75% { opacity: 1; } 100% { opacity: 0; margin-top: -50px; } }
   @media (max-width: 480px) { .months { grid-template-columns: repeat(4, 1fr); } }
   .kicker { font-weight: 300; letter-spacing: .32em; text-transform: uppercase; color: var(--muted); font-size: clamp(.8rem, 2.4vw, 1rem); }
   h1 {
@@ -126,7 +130,23 @@
   }
   addEventListener('resize', size); size();
 
+  const floaters = [
+    'ಹೊಸ ವರ್ಷದ ಶುಭಾಶಯಗಳು!', 'ನಿಮ್ಮ ಬಾಳು ಬೆಳಗಲಿ', 'ಸುಖ, ಶಾಂತಿ, ಸಮೃದ್ಧಿ ನಿಮ್ಮದಾಗಲಿ', 'ಪ್ರತಿ ದಿನವೂ ನಗುವಿನಿಂದ ತುಂಬಿರಲಿ',
+    'May your dreams light up the sky', 'Wishing you endless joy in 2027', 'New year, new hopes, new beginnings',
+    'May every day sparkle like this night', 'Health, happiness and success to you', 'Shine bright, Komala'
+  ];
+  let wi = 0;
+  function wish(x, y) {
+    if (document.querySelectorAll('.float').length >= 3) return;
+    const d = document.createElement('div');
+    d.className = 'float'; d.textContent = floaters[wi++ % floaters.length];
+    d.style.left = Math.min(Math.max(x, 130), W - 130) + 'px';
+    d.style.top = Math.min(Math.max(y, 60), H - 60) + 'px';
+    document.body.append(d);
+    setTimeout(() => d.remove(), 4300);
+  }
   function burst(x, y) {
+    wish(x, y);
     const c = colors[Math.random() * colors.length | 0], n = 70;
     for (let i = 0; i < n; i++) {
       const a = (i / n) * Math.PI * 2, s = 1.5 + Math.random() * 3.2;
