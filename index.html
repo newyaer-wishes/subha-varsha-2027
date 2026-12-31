@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ಹೊಸ ವರ್ಷದ ಶುಭಾಶಯಗಳು ಕೋಮಲಾ</title>
-<meta name="claude:search" content="A personalised New Year website for Komala Bhandari, in Kannada and English. It has a fireworks hero with a Happy New Year 2027 message and her name, a live countdown to midnight, a gentle wishing chime and crackle sound with each firework, twelve month cards each with its own wish, and a guestbook where she can leave a note that is saved on her own device. Also called an e-greeting site or New Year wish page.">
+<meta name="claude:search" content="A personalised New Year website for Komala Bhandari, in Kannada and English. It has a fireworks hero with a Happy New Year 2027 message and her name, a live countdown to midnight, a spoken Happy New Year wish on the first tap and a crackle sound with each firework, twelve month cards each with its own wish, and a guestbook where she can leave a note that is saved on her own device. Also called an e-greeting site or New Year wish page.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@1,9..144,500;1,9..144,600&family=Outfit:wght@300;400;500;600&family=Noto+Serif+Kannada:wght@500;600;700&family=Noto+Sans+Kannada:wght@300;400;500&display=swap" rel="stylesheet">
@@ -181,7 +181,7 @@
       <div><strong id="cd-m">00</strong><span>Min</span></div>
       <div><strong id="cd-s">00</strong><span>Sec</span></div>
     </div>
-    <div class="hint">Tap or click anywhere for fireworks and a wishing chime 🔔</div>
+    <div class="hint">Tap or click anywhere for fireworks and a spoken wish 🔔</div>
   </div>
   <div class="scroll-cue"></div>
 </header>
@@ -239,9 +239,20 @@
     o.connect(g); g.connect(ac.destination);
     o.start(t0); o.stop(t0 + dur + .05);
   }
-  function playWishChime() {
-    if (!soundOn) return;
-    [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(f, i * .14, 1.1, 'sine', .14));
+  function speakWish() {
+    if (!soundOn || !window.speechSynthesis) return false;
+    const say = (text, lang) => {
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = lang; u.rate = .92; u.pitch = 1.05; u.volume = .9;
+      const voices = speechSynthesis.getVoices();
+      const v = voices.find(x => x.lang === lang) || voices.find(x => x.lang?.startsWith(lang.slice(0, 2)));
+      if (v) u.voice = v;
+      speechSynthesis.speak(u);
+    };
+    speechSynthesis.cancel();
+    say('ಹೊಸ ವರ್ಷದ ಶುಭಾಶಯಗಳು, ಕೋಮಲಾ.', 'kn-IN');
+    setTimeout(() => say('Happy New Year, Komala! Wishing you joy, good health and success in 2027.', 'en-IN'), 2600);
+    return true;
   }
   function playCrackle() {
     if (!soundOn) return;
@@ -255,7 +266,12 @@
     src.start(); src.stop(ac.currentTime + dur);
   }
   let chimed = false;
-  function wishOnce() { if (!chimed) { chimed = true; playWishChime(); } }
+  function wishOnce() {
+    if (chimed) return; chimed = true;
+    if (!speakWish()) [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(f, i * .14, 1.1, 'sine', .14));
+  }
+  if (window.speechSynthesis) speechSynthesis.getVoices();
+  if (window.speechSynthesis) speechSynthesis.onvoiceschanged = () => speechSynthesis.getVoices();
   const soundBtn = document.getElementById('sound-toggle');
   soundBtn.addEventListener('click', () => {
     soundOn = !soundOn;
