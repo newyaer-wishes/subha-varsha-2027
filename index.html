@@ -4,127 +4,225 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ಹೊಸ ವರ್ಷದ ಶುಭಾಶಯಗಳು ಕೋಮಲಾ</title>
-<meta name="claude:search" content="A personalised New Year greeting page for Komala Bhandari. It shows a large Happy New Year 2027 message with her name over an animated night-sky fireworks display. Tap or click anywhere to launch more fireworks. Twelve month buttons each reveal a wish for that month of 2027. Also called an e-greeting card or New Year wish page.">
+<meta name="claude:search" content="A personalised New Year website for Komala Bhandari, in Kannada and English. It has a fireworks hero with a Happy New Year 2027 message and her name, a live countdown to midnight, twelve month cards each with its own wish, and a guestbook where she can leave a note that is saved on her own device. Also called an e-greeting site or New Year wish page.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@1,9..144,600&family=Outfit:wght@300;400;500&family=Noto+Serif+Kannada:wght@600&family=Noto+Sans+Kannada:wght@300;400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@1,9..144,500;1,9..144,600&family=Outfit:wght@300;400;500;600&family=Noto+Serif+Kannada:wght@500;600;700&family=Noto+Sans+Kannada:wght@300;400;500&display=swap" rel="stylesheet">
 <style>
-  /* Layout: full-screen night sky canvas, greeting centered over it. */
+  /* Plan: dark festive palette, Fraunces + Noto Serif Kannada for display, Outfit + Noto Sans Kannada for body.
+     Layout: fixed nav -> fireworks hero w/ countdown -> month wishes grid -> guestbook -> footer. */
   :root {
     --sky: #0b1026;
+    --sky2: #170f33;
+    --panel: #15123080;
     --ink: #fdf6e3;
+    --muted: #b9c0dd;
     --gold: #ffc857;
     --rose: #ff6b8b;
-    --muted: #b9c0dd;
+    --teal: #7cf2d4;
+    --line: #ffffff26;
     --display: "Fraunces", "Noto Serif Kannada", Georgia, serif;
-    --body: "Outfit", system-ui, sans-serif;
+    --kn: "Noto Serif Kannada", "Fraunces", serif;
+    --body: "Outfit", "Noto Sans Kannada", system-ui, sans-serif;
     color-scheme: dark;
   }
   * { box-sizing: border-box; }
-  html, body { height: 100%; margin: 0; }
+  html { scroll-behavior: smooth; }
+  html, body { margin: 0; }
   body {
-    background: radial-gradient(ellipse at 50% 120%, #2a1b4d 0%, var(--sky) 60%);
+    background: var(--sky);
     color: var(--ink);
     font-family: var(--body);
-    overflow: hidden;
   }
-  canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
-  main {
-    position: relative; z-index: 1; height: 100%;
-    display: flex; flex-direction: column; align-items: center; justify-content: center;
-    justify-content: safe center; overflow-y: auto;
-    gap: 14px; padding: 24px 16px; text-align: center; pointer-events: none;
+  ::selection { background: var(--gold); color: var(--sky); }
+  a { color: var(--teal); }
+
+  /* ---- nav ---- */
+  .nav {
+    position: sticky; top: 0; z-index: 20; display: flex; align-items: center; justify-content: space-between;
+    gap: 12px; padding: 14px clamp(16px, 4vw, 40px); background: #0b1026cc; backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--line);
   }
-  .months { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; width: min(100%, 560px); margin-top: 10px; pointer-events: auto; }
-  .months button {
-    font: 400 .9rem var(--body); letter-spacing: .06em; color: var(--ink); cursor: pointer;
-    background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.18); border-radius: 999px; padding: 9px 0;
-    transition: background .2s, border-color .2s;
+  .brand { font-family: var(--kn); font-size: 1.05rem; font-weight: 600; letter-spacing: .02em; }
+  .nav ul { list-style: none; display: flex; gap: clamp(10px, 2vw, 26px); margin: 0; padding: 0; }
+  .nav a { text-decoration: none; color: var(--muted); font-size: .92rem; letter-spacing: .03em; transition: color .2s; }
+  .nav a:hover, .nav a:focus-visible { color: var(--gold); }
+
+  /* ---- hero ---- */
+  .hero { position: relative; min-height: 100svh; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+  canvas#sky { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .hero-inner {
+    position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 14px;
+    padding: 90px 16px 40px; text-align: center; pointer-events: none;
   }
-  .months button:hover { background: rgba(255,200,87,.18); }
-  .months button[aria-pressed="true"] { background: var(--gold); color: var(--sky); border-color: var(--gold); font-weight: 500; }
-  .months button:focus-visible { outline: 2px solid var(--rose); outline-offset: 2px; }
-  .wish { min-height: 5.2em; max-width: 34em; margin: 0; pointer-events: auto; }
-  .wish h2 { margin: 0 0 4px; font: italic 600 1.4rem var(--display); color: var(--gold); }
-  .wish p { margin: 0; font-weight: 300; line-height: 1.6; color: var(--ink); }
-  .float { position: fixed; z-index: 2; max-width: 15em; transform: translate(-50%, -50%); text-align: center; pointer-events: none;
-    font: 600 clamp(1.1rem, 3.6vw, 1.6rem)/1.35 "Noto Serif Kannada", var(--display); color: var(--ink);
-    text-shadow: 0 0 14px rgba(255,200,87,.8), 0 2px 10px rgba(0,0,0,.6); animation: floatwish 4.2s ease-out forwards; }
-  @keyframes floatwish { 0% { opacity: 0; margin-top: 20px; } 15% { opacity: 1; } 75% { opacity: 1; } 100% { opacity: 0; margin-top: -50px; } }
-  @media (max-width: 480px) { .months { grid-template-columns: repeat(4, 1fr); } }
-  .kicker { font-weight: 300; letter-spacing: .32em; text-transform: uppercase; color: var(--muted); font-size: clamp(.8rem, 2.4vw, 1rem); }
+  .kicker { font-weight: 300; letter-spacing: .32em; text-transform: uppercase; color: var(--muted); font-size: clamp(.78rem, 2.2vw, .95rem); }
   h1 {
-    margin: 0; font-family: var(--display); font-style: italic; font-weight: 600;
-    font-size: clamp(2.6rem, 11vw, 6.5rem); line-height: 1.02; text-wrap: balance;
+    margin: 0; font-family: var(--kn); font-weight: 700; line-height: 1.2;
+    font-size: clamp(2.4rem, 9vw, 5.6rem); text-wrap: balance;
     background: linear-gradient(100deg, var(--gold), var(--rose));
     -webkit-background-clip: text; background-clip: text; color: transparent;
     filter: drop-shadow(0 4px 24px rgba(255, 107, 139, .35));
   }
-  h1, .name { font-family: "Noto Serif Kannada", var(--display); font-style: normal; }
-  h1 { line-height: 1.25; }
-  .name { font-weight: 600; font-size: clamp(1.8rem, 7vw, 3.6rem); color: var(--ink); }
-  .msg { max-width: 34em; margin: 6px 0 0; font-weight: 300; font-size: clamp(1rem, 3vw, 1.25rem); line-height: 1.6; color: var(--muted); text-wrap: balance; }
-  .hint { margin-top: 18px; font-size: .85rem; letter-spacing: .08em; color: var(--muted); opacity: .8; }
+  .name { font-family: var(--kn); font-weight: 600; font-size: clamp(1.6rem, 6vw, 3rem); color: var(--ink); }
+  .msg { max-width: 34em; margin: 4px 0 0; font-weight: 300; font-size: clamp(.98rem, 2.6vw, 1.2rem); line-height: 1.65; color: var(--muted); text-wrap: balance; }
+  .countdown { margin-top: 10px; display: flex; gap: clamp(8px, 2.4vw, 18px); pointer-events: auto; }
+  .countdown div { display: flex; flex-direction: column; align-items: center; min-width: 58px; }
+  .countdown strong { font: 600 clamp(1.4rem, 5vw, 2.2rem) var(--display); color: var(--gold); font-variant-numeric: tabular-nums; }
+  .countdown span { font-size: .68rem; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+  .hint { margin-top: 14px; font-size: .82rem; letter-spacing: .06em; color: var(--muted); opacity: .75; }
+  .scroll-cue {
+    position: absolute; bottom: 18px; left: 50%; transform: translateX(-50%); z-index: 1;
+    width: 26px; height: 42px; border: 2px solid var(--line); border-radius: 20px; pointer-events: none;
+  }
+  .scroll-cue::after {
+    content: ""; position: absolute; top: 7px; left: 50%; width: 5px; height: 5px; margin-left: -2.5px;
+    background: var(--gold); border-radius: 50%; animation: cue 1.8s ease-in-out infinite;
+  }
+  @keyframes cue { 0% { opacity: 1; top: 7px; } 70% { opacity: 0; top: 24px; } 100% { opacity: 0; top: 24px; } }
+
+  .float { position: fixed; z-index: 30; max-width: 15em; transform: translate(-50%, -50%); text-align: center; pointer-events: none;
+    font: 600 clamp(1.05rem, 3.2vw, 1.5rem)/1.35 var(--kn); color: var(--ink);
+    text-shadow: 0 0 14px rgba(255,200,87,.8), 0 2px 10px rgba(0,0,0,.6); animation: floatwish 4.2s ease-out forwards; }
+  @keyframes floatwish { 0% { opacity: 0; margin-top: 20px; } 15% { opacity: 1; } 75% { opacity: 1; } 100% { opacity: 0; margin-top: -50px; } }
+
+  /* ---- sections ---- */
+  section { padding: clamp(50px, 8vw, 90px) clamp(16px, 5vw, 60px); }
+  .section-head { max-width: 640px; margin: 0 auto 34px; text-align: center; }
+  .eyebrow { font-size: .78rem; letter-spacing: .28em; text-transform: uppercase; color: var(--teal); margin: 0 0 10px; }
+  h2 { font-family: var(--kn); font-weight: 600; font-size: clamp(1.7rem, 4.6vw, 2.5rem); margin: 0 0 8px; color: var(--ink); }
+  .lede { color: var(--muted); font-weight: 300; margin: 0; line-height: 1.6; }
+
+  #months { background: linear-gradient(180deg, var(--sky) 0%, var(--sky2) 100%); }
+  .month-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 14px; max-width: 1040px; margin: 0 auto; }
+  .month-card {
+    position: relative; text-align: left; cursor: pointer; color: var(--ink); font-family: var(--body);
+    background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 18px 16px;
+    min-height: 118px; display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
+    transition: transform .2s, border-color .2s, background .2s;
+  }
+  .month-card:hover, .month-card:focus-visible { transform: translateY(-3px); border-color: var(--gold); outline: none; }
+  .month-card .num { font: 600 .74rem var(--body); letter-spacing: .14em; color: var(--teal); text-transform: uppercase; }
+  .month-card .mname { font: 600 1.15rem var(--kn); }
+  .month-card[aria-pressed="true"] { border-color: var(--gold); background: #2a1f1080; }
+  .wish-panel {
+    max-width: 720px; margin: 28px auto 0; padding: 22px 26px; border-radius: 18px;
+    background: var(--panel); border: 1px solid var(--line); min-height: 6.5em;
+  }
+  .wish-panel h3 { margin: 0 0 6px; font: 600 1.3rem var(--kn); color: var(--gold); }
+  .wish-panel p { margin: 0; font-weight: 300; line-height: 1.7; color: var(--ink); }
+
+  #guestbook { background: var(--sky2); }
+  .gb-wrap { max-width: 640px; margin: 0 auto; }
+  .gb-form { display: flex; flex-direction: column; gap: 12px; }
+  .gb-form input, .gb-form textarea {
+    font: 400 1rem var(--body); color: var(--ink); background: #ffffff0f; border: 1px solid var(--line);
+    border-radius: 12px; padding: 12px 14px; resize: vertical;
+  }
+  .gb-form input:focus, .gb-form textarea:focus { outline: 2px solid var(--gold); outline-offset: 1px; }
+  .gb-form button {
+    align-self: flex-start; font: 500 .95rem var(--body); color: var(--sky); background: var(--gold);
+    border: none; border-radius: 999px; padding: 11px 24px; cursor: pointer; transition: filter .2s;
+  }
+  .gb-form button:hover { filter: brightness(1.08); }
+  .gb-note { font-size: .82rem; color: var(--muted); margin: 0; }
+  .gb-list { list-style: none; margin: 26px 0 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+  .gb-list li { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+  .gb-list .who { font-weight: 600; color: var(--gold); margin-right: 6px; }
+  .gb-list .when { font-size: .75rem; color: var(--muted); float: right; }
+  .gb-empty { color: var(--muted); font-size: .9rem; font-style: italic; }
+
+  footer { text-align: center; padding: 30px 16px 40px; color: var(--muted); font-size: .85rem; border-top: 1px solid var(--line); }
+  footer span { font-family: var(--kn); color: var(--rose); }
+
   @media (prefers-reduced-motion: no-preference) {
-    main > * { animation: rise .9s ease both; }
-    main > :nth-child(2) { animation-delay: .15s; }
-    main > :nth-child(3) { animation-delay: .3s; }
-    main > :nth-child(4) { animation-delay: .45s; }
-    main > :nth-child(5) { animation-delay: .6s; }
+    .hero-inner > * { animation: rise .9s ease both; }
+    .hero-inner > :nth-child(2) { animation-delay: .12s; }
+    .hero-inner > :nth-child(3) { animation-delay: .24s; }
+    .hero-inner > :nth-child(4) { animation-delay: .36s; }
+    .hero-inner > :nth-child(5) { animation-delay: .48s; }
+    .hero-inner > :nth-child(6) { animation-delay: .6s; }
     @keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+  }
+  @media (max-width: 560px) {
+    .nav ul { gap: 10px; }
+    .nav a { font-size: .8rem; }
   }
 </style>
 </head>
 <body>
-<canvas id="sky" aria-hidden="true"></canvas>
-<main>
-  <div class="kicker">೨೦೨೭ ನಿಮಗೆ ಶುಭ ತರಲಿ</div>
-  <h1>ಹೊಸ ವರ್ಷದ ಶುಭಾಶಯಗಳು</h1>
-  <div class="name">ಕೋಮಲಾ ಭಂಡಾರಿ</div>
-  <p class="msg" lang="kn">ಈ ಹೊಸ ವರ್ಷ ನಿಮಗೆ ಆರೋಗ್ಯ, ಸಂತೋಷ ಮತ್ತು ಯಶಸ್ಸನ್ನು ತರಲಿ.</p>
-  <p class="msg" lang="en">May the year ahead bring you good health, steady joy, and every goal you set your heart on. Thank you for being such a great part of the year gone by.</p>
-  <div class="months" id="months" role="group" aria-label="Choose a month of 2027"></div>
-  <div class="wish" id="wish" aria-live="polite"><h2>Pick a month</h2><p>Tap any month of 2027 to read your wish for it.</p></div>
-  <div class="hint">Tap anywhere for fireworks</div>
-</main>
+
+<nav class="nav">
+  <div class="brand">ಕೋಮಲಾ 2027</div>
+  <ul>
+    <li><a href="#top">ಮುಖಪುಟ</a></li>
+    <li><a href="#months">Months</a></li>
+    <li><a href="#guestbook">Guestbook</a></li>
+  </ul>
+</nav>
+
+<header class="hero" id="top">
+  <canvas id="sky" aria-hidden="true"></canvas>
+  <div class="hero-inner">
+    <div class="kicker">೨೦೨೭ ನಿಮಗೆ ಶುಭ ತರಲಿ</div>
+    <h1>ಹೊಸ ವರ್ಷದ ಶುಭಾಶಯಗಳು</h1>
+    <div class="name">ಕೋಮಲಾ ಭಂಡಾರಿ</div>
+    <p class="msg" lang="kn">ಈ ಹೊಸ ವರ್ಷ ನಿಮಗೆ ಆರೋಗ್ಯ, ಸಂತೋಷ ಮತ್ತು ಯಶಸ್ಸನ್ನು ತರಲಿ.</p>
+    <p class="msg" lang="en">May the year ahead bring you good health, steady joy, and every goal you set your heart on. Thank you for being such a great part of the year gone by.</p>
+    <div class="countdown" id="countdown" aria-live="off">
+      <div><strong id="cd-d">00</strong><span>Days</span></div>
+      <div><strong id="cd-h">00</strong><span>Hours</span></div>
+      <div><strong id="cd-m">00</strong><span>Min</span></div>
+      <div><strong id="cd-s">00</strong><span>Sec</span></div>
+    </div>
+    <div class="hint">Tap or click anywhere for fireworks</div>
+  </div>
+  <div class="scroll-cue"></div>
+</header>
+
+<section id="months">
+  <div class="section-head">
+    <p class="eyebrow">Month by month</p>
+    <h2>ಒಂದು ವರ್ಷ, ಹನ್ನೆರಡು ಶುಭಾಶಯಗಳು</h2>
+    <p class="lede">Pick any month of 2027 for a wish made just for it.</p>
+  </div>
+  <div class="month-grid" id="month-grid" role="group" aria-label="Choose a month of 2027"></div>
+  <div class="wish-panel" id="wish-panel" aria-live="polite">
+    <h3>Pick a month above</h3>
+    <p>Each one opens its own little wish for the year ahead.</p>
+  </div>
+</section>
+
+<section id="guestbook">
+  <div class="gb-wrap">
+    <div class="section-head">
+      <p class="eyebrow">Leave a note</p>
+      <h2>ಅತಿಥಿ ಪುಸ್ತಕ</h2>
+      <p class="lede">Write a wish back, Komala — it's saved right here on this device so it's here whenever you return.</p>
+    </div>
+    <form class="gb-form" id="gb-form">
+      <input id="gb-name" name="name" type="text" placeholder="Your name" autocomplete="name" maxlength="60" required>
+      <textarea id="gb-msg" name="msg" rows="3" placeholder="Write your note..." maxlength="400" required></textarea>
+      <button type="submit">Add to guestbook</button>
+      <p class="gb-note">Saved only in this browser, on this device — not sent anywhere.</p>
+    </form>
+    <ul class="gb-list" id="gb-list"></ul>
+  </div>
+</section>
+
+<footer>Made with <span>❤</span> for Komala Bhandari — Happy New Year 2027</footer>
+
 <script>
 (() => {
-  const wishes = [
-    ['January','A fresh start, Komala. May every page of this new year open with hope and a clear mind.'],
-    ['February','May February fill your days with warmth, kind words and the people you love most.'],
-    ['March','Wishing you new energy and new beginnings as the year picks up speed.'],
-    ['April','May April bring small joys that turn into big smiles, and plans that finally fall into place.'],
-    ['May','Wishing you strength, good health and a well-earned moment of rest this May.'],
-    ['June','May June bring sunshine, good news and a little adventure your way.'],
-    ['July','Halfway there. May July bring you pride in how far you have come and excitement for what is next.'],
-    ['August','May August bring laughter, easy days and time with the people who matter.'],
-    ['September','Wishing you focus and success as new goals come into view this September.'],
-    ['October','May October glow with festive cheer, sweet moments and a full, happy home.'],
-    ['November','May November remind you of everything to be grateful for, and add a few more reasons.'],
-    ['December','May the year end as beautifully as it began, Komala. Here is to many more happy years.']
-  ];
-  const box = document.getElementById('months'), out = document.getElementById('wish');
-  box.addEventListener('pointerdown', e => e.stopPropagation());
-  wishes.forEach(([m, t]) => {
-    const b = document.createElement('button');
-    b.type = 'button'; b.textContent = m.slice(0, 3); b.setAttribute('aria-label', m); b.setAttribute('aria-pressed', 'false');
-    b.addEventListener('click', () => {
-      box.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
-      out.replaceChildren();
-      const h = document.createElement('h2'); h.textContent = m + ' 2027';
-      const p = document.createElement('p'); p.textContent = t;
-      out.append(h, p);
-    });
-    box.append(b);
-  });
-
+  /* ---------- fireworks + floating wishes ---------- */
   const cv = document.getElementById('sky'), ctx = cv.getContext('2d');
+  const hero = document.querySelector('.hero');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const colors = ['#ffc857', '#ff6b8b', '#7cf2d4', '#8fb8ff', '#ffffff', '#c792ff'];
   let W, H, dpr, rockets = [], sparks = [];
   function size() {
+    const r = hero.getBoundingClientRect();
     dpr = Math.min(devicePixelRatio || 1, 2);
-    W = innerWidth; H = innerHeight;
+    W = r.width; H = r.height;
     cv.width = W * dpr; cv.height = H * dpr;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
@@ -140,8 +238,9 @@
     if (document.querySelectorAll('.float').length >= 3) return;
     const d = document.createElement('div');
     d.className = 'float'; d.textContent = floaters[wi++ % floaters.length];
-    d.style.left = Math.min(Math.max(x, 130), W - 130) + 'px';
-    d.style.top = Math.min(Math.max(y, 60), H - 60) + 'px';
+    const rect = hero.getBoundingClientRect();
+    d.style.left = Math.min(Math.max(x, 130), innerWidth - 130) + 'px';
+    d.style.top = Math.min(Math.max(rect.top + y, 60), innerHeight - 60) + 'px';
     document.body.append(d);
     setTimeout(() => d.remove(), 4300);
   }
@@ -154,9 +253,12 @@
     }
   }
   function launch(tx, ty) {
-    rockets.push({ x: tx ?? W * (.15 + Math.random() * .7), y: H, ty: ty ?? H * (.12 + Math.random() * .38) });
+    rockets.push({ x: tx ?? W * (.15 + Math.random() * .7), y: H, ty: ty ?? H * (.1 + Math.random() * .36) });
   }
-  addEventListener('pointerdown', e => { if (reduce) burst(e.clientX, e.clientY); else launch(e.clientX, e.clientY); });
+  hero.addEventListener('pointerdown', e => {
+    const r = hero.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+    if (reduce) burst(x, y); else launch(x, y);
+  });
 
   function frame() {
     ctx.fillStyle = 'rgba(11,16,38,.22)'; ctx.fillRect(0, 0, W, H);
@@ -178,7 +280,92 @@
   if (!reduce) { setInterval(() => launch(), 900); launch(); }
   else { burst(W * .3, H * .25); burst(W * .7, H * .3); }
   frame();
+
+  /* ---------- countdown to Jan 1, 2027 local midnight ---------- */
+  const target = new Date(2027, 0, 1, 0, 0, 0);
+  const elD = document.getElementById('cd-d'), elH = document.getElementById('cd-h'),
+        elM = document.getElementById('cd-m'), elS = document.getElementById('cd-s');
+  function pad(n) { return String(n).padStart(2, '0'); }
+  function tickCountdown() {
+    const diff = target - new Date();
+    if (diff <= 0) { elD.textContent = elH.textContent = elM.textContent = elS.textContent = '00'; return; }
+    const s = Math.floor(diff / 1000);
+    elD.textContent = pad(Math.floor(s / 86400));
+    elH.textContent = pad(Math.floor((s % 86400) / 3600));
+    elM.textContent = pad(Math.floor((s % 3600) / 60));
+    elS.textContent = pad(s % 60);
+  }
+  tickCountdown(); setInterval(tickCountdown, 1000);
+
+  /* ---------- month wishes ---------- */
+  const wishes = [
+    ['ಜನವರಿ', 'January', 'A fresh start, Komala. May every page of this new year open with hope and a clear mind.'],
+    ['ಫೆಬ್ರವರಿ', 'February', 'May this month fill your days with warmth, kind words and the people you love most.'],
+    ['ಮಾರ್ಚ್', 'March', 'Wishing you new energy and new beginnings as the year picks up speed.'],
+    ['ಏಪ್ರಿಲ್', 'April', 'May small joys turn into big smiles, and plans finally fall into place.'],
+    ['ಮೇ', 'May', 'Wishing you strength, good health and a well-earned moment of rest.'],
+    ['ಜೂನ್', 'June', 'May this month bring sunshine, good news and a little adventure your way.'],
+    ['ಜುಲೈ', 'July', 'Halfway there. May you feel proud of how far you have come.'],
+    ['ಆಗಸ್ಟ್', 'August', 'May this month bring laughter, easy days and time with the people who matter.'],
+    ['ಸೆಪ್ಟೆಂಬರ್', 'September', 'Wishing you focus and success as new goals come into view.'],
+    ['ಅಕ್ಟೋಬರ್', 'October', 'May this month glow with festive cheer, sweet moments and a full, happy home.'],
+    ['ನವೆಂಬರ್', 'November', 'May you be reminded of everything to be grateful for, and find a few more reasons.'],
+    ['ಡಿಸೆಂಬರ್', 'December', 'May the year end as beautifully as it began, Komala. Here is to many more happy years.']
+  ];
+  const grid = document.getElementById('month-grid'), panel = document.getElementById('wish-panel');
+  wishes.forEach(([kn, en, text], i) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'month-card'; b.setAttribute('aria-pressed', 'false'); b.setAttribute('aria-label', en);
+    b.innerHTML = `<span class="num">${pad(i + 1)} · 2027</span><span class="mname">${kn}</span>`;
+    b.addEventListener('click', () => {
+      grid.querySelectorAll('.month-card').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+      panel.innerHTML = `<h3>${kn} · ${en} 2027</h3><p>${text}</p>`;
+    });
+    grid.append(b);
+  });
+
+  /* ---------- guestbook (kept in this browser only) ---------- */
+  const KEY = 'komala-2027-guestbook';
+  const form = document.getElementById('gb-form'), list = document.getElementById('gb-list');
+  const nameEl = document.getElementById('gb-name'), msgEl = document.getElementById('gb-msg');
+  function loadNotes() {
+    try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch { return []; }
+  }
+  function saveNotes(notes) {
+    try { localStorage.setItem(KEY, JSON.stringify(notes)); } catch {}
+  }
+  function renderNotes() {
+    const notes = loadNotes();
+    list.innerHTML = '';
+    if (!notes.length) {
+      const li = document.createElement('li');
+      li.className = 'gb-empty'; li.textContent = 'No notes yet — be the first to write one.';
+      list.append(li);
+      return;
+    }
+    notes.slice().reverse().forEach(n => {
+      const li = document.createElement('li');
+      const who = document.createElement('span'); who.className = 'who'; who.textContent = n.name;
+      const when = document.createElement('span'); when.className = 'when';
+      when.textContent = new Date(n.at).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
+      const p = document.createElement('p'); p.style.margin = '8px 0 0'; p.textContent = n.msg;
+      li.append(who, when, p);
+      list.append(li);
+    });
+  }
+  renderNotes();
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    const name = nameEl.value.trim(), msg = msgEl.value.trim();
+    if (!name || !msg) return;
+    const notes = loadNotes();
+    notes.push({ name, msg, at: Date.now() });
+    saveNotes(notes);
+    msgEl.value = '';
+    renderNotes();
+  });
 })();
 </script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
 </body>
 </html>
