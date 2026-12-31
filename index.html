@@ -274,13 +274,25 @@
   voiceAudio.preload = 'auto';
   const dbg = document.getElementById('debug-status');
   function setDbg(t) { if (dbg) dbg.textContent = t; }
+  let voiceGainNode = null;
+  function routeVoiceThroughGraph() {
+    if (voiceGainNode) return voiceGainNode;
+    const ac = audioCtx();
+    const src = ac.createMediaElementSource(voiceAudio);
+    voiceGainNode = ac.createGain();
+    voiceGainNode.gain.value = 1.3;
+    src.connect(voiceGainNode);
+    voiceGainNode.connect(ac.destination);
+    return voiceGainNode;
+  }
   function playVoiceWish() {
     if (!soundOn) return;
     startPad();
+    routeVoiceThroughGraph();
     voiceAudio.volume = 1;
     setDbg('loading voice…');
     voiceAudio.onended = () => setTimeout(stopPad, 2000);
-    voiceAudio.onplaying = () => setDbg('voice playing ✓');
+    voiceAudio.onplaying = () => setDbg('voice playing ✓ (graph)');
     voiceAudio.onerror = () => {
       const e = voiceAudio.error;
       setDbg('voice error: ' + (e ? `code ${e.code}` : 'unknown'));
