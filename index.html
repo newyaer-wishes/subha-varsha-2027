@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ಹೊಸ ವರ್ಷದ ಶುಭಾಶಯಗಳು ಕೋಮಲಾ</title>
-<meta name="claude:search" content="A personalised New Year website for Komala Bhandari, in Kannada and English. It has a fireworks hero with a Happy New Year 2027 message and her name, a live countdown to midnight, twelve month cards each with its own wish, and a guestbook where she can leave a note that is saved on her own device. Also called an e-greeting site or New Year wish page.">
+<meta name="claude:search" content="A personalised New Year website for Komala Bhandari, in Kannada and English. It has a fireworks hero with a Happy New Year 2027 message and her name, a live countdown to midnight, a gentle wishing chime and crackle sound with each firework, twelve month cards each with its own wish, and a guestbook where she can leave a note that is saved on her own device. Also called an e-greeting site or New Year wish page.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@1,9..144,500;1,9..144,600&family=Outfit:wght@300;400;500;600&family=Noto+Serif+Kannada:wght@500;600;700&family=Noto+Sans+Kannada:wght@300;400;500&display=swap" rel="stylesheet">
@@ -47,6 +47,12 @@
   .nav ul { list-style: none; display: flex; gap: clamp(10px, 2vw, 26px); margin: 0; padding: 0; }
   .nav a { text-decoration: none; color: var(--muted); font-size: .92rem; letter-spacing: .03em; transition: color .2s; }
   .nav a:hover, .nav a:focus-visible { color: var(--gold); }
+  .sound-btn {
+    flex: 0 0 auto; font-size: 1.1rem; line-height: 1; background: #ffffff14; border: 1px solid var(--line);
+    color: var(--ink); border-radius: 999px; width: 38px; height: 38px; cursor: pointer; transition: background .2s;
+  }
+  .sound-btn:hover, .sound-btn:focus-visible { background: #ffffff28; outline: none; }
+  .sound-btn[aria-pressed="false"] { opacity: .55; }
 
   /* ---- hero ---- */
   .hero { position: relative; min-height: 100svh; display: flex; align-items: center; justify-content: center; overflow: hidden; }
@@ -158,6 +164,7 @@
     <li><a href="#months">Months</a></li>
     <li><a href="#guestbook">Guestbook</a></li>
   </ul>
+  <button type="button" id="sound-toggle" aria-pressed="true" aria-label="Mute sound" class="sound-btn">🔔</button>
 </nav>
 
 <header class="hero" id="top">
@@ -174,7 +181,7 @@
       <div><strong id="cd-m">00</strong><span>Min</span></div>
       <div><strong id="cd-s">00</strong><span>Sec</span></div>
     </div>
-    <div class="hint">Tap or click anywhere for fireworks</div>
+    <div class="hint">Tap or click anywhere for fireworks and a wishing chime 🔔</div>
   </div>
   <div class="scroll-cue"></div>
 </header>
@@ -213,6 +220,52 @@
 
 <script>
 (() => {
+  /* ---------- synthesized sound (no audio files; Web Audio only) ---------- */
+  const SOUND_KEY = 'komala-2027-sound';
+  let soundOn = localStorage.getItem(SOUND_KEY) !== 'off';
+  let actx = null;
+  function audioCtx() {
+    if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+    if (actx.state === 'suspended') actx.resume().catch(() => {});
+    return actx;
+  }
+  function tone(freq, start, dur, type, peak) {
+    const ac = audioCtx(), o = ac.createOscillator(), g = ac.createGain();
+    o.type = type || 'sine'; o.frequency.value = freq;
+    const t0 = ac.currentTime + start;
+    g.gain.setValueAtTime(0, t0);
+    g.gain.linearRampToValueAtTime(peak ?? .18, t0 + .02);
+    g.gain.exponentialRampToValueAtTime(.001, t0 + dur);
+    o.connect(g); g.connect(ac.destination);
+    o.start(t0); o.stop(t0 + dur + .05);
+  }
+  function playWishChime() {
+    if (!soundOn) return;
+    [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(f, i * .14, 1.1, 'sine', .14));
+  }
+  function playCrackle() {
+    if (!soundOn) return;
+    const ac = audioCtx(), dur = .35, buf = ac.createBuffer(1, ac.sampleRate * dur, ac.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 2.2);
+    const src = ac.createBufferSource(); src.buffer = buf;
+    const bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1800 + Math.random() * 1600; bp.Q.value = .8;
+    const g = ac.createGain(); g.gain.value = .22;
+    src.connect(bp); bp.connect(g); g.connect(ac.destination);
+    src.start(); src.stop(ac.currentTime + dur);
+  }
+  let chimed = false;
+  function wishOnce() { if (!chimed) { chimed = true; playWishChime(); } }
+  const soundBtn = document.getElementById('sound-toggle');
+  soundBtn.addEventListener('click', () => {
+    soundOn = !soundOn;
+    localStorage.setItem(SOUND_KEY, soundOn ? 'on' : 'off');
+    soundBtn.textContent = soundOn ? '🔔' : '🔕';
+    soundBtn.setAttribute('aria-pressed', String(soundOn));
+    soundBtn.setAttribute('aria-label', soundOn ? 'Mute sound' : 'Unmute sound');
+    if (soundOn) { audioCtx(); wishOnce(); }
+  });
+
   /* ---------- fireworks + floating wishes ---------- */
   const cv = document.getElementById('sky'), ctx = cv.getContext('2d');
   const hero = document.querySelector('.hero');
@@ -246,6 +299,7 @@
   }
   function burst(x, y) {
     wish(x, y);
+    playCrackle();
     const c = colors[Math.random() * colors.length | 0], n = 70;
     for (let i = 0; i < n; i++) {
       const a = (i / n) * Math.PI * 2, s = 1.5 + Math.random() * 3.2;
@@ -256,6 +310,7 @@
     rockets.push({ x: tx ?? W * (.15 + Math.random() * .7), y: H, ty: ty ?? H * (.1 + Math.random() * .36) });
   }
   hero.addEventListener('pointerdown', e => {
+    wishOnce();
     const r = hero.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
     if (reduce) burst(x, y); else launch(x, y);
   });
