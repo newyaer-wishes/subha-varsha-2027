@@ -274,10 +274,11 @@
   function playVoiceWish() {
     if (!soundOn) return;
     startPad();
-    voiceAudio.currentTime = 0;
     voiceAudio.volume = 1;
-    voiceAudio.play().catch(() => fallbackChime());
     voiceAudio.onended = () => setTimeout(stopPad, 2000);
+    voiceAudio.onerror = () => fallbackChime();
+    const p = voiceAudio.play();
+    if (p && p.catch) p.catch(() => fallbackChime());
   }
   function fallbackChime() {
     [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(f, i * .14, 1.1, 'sine', .14));
