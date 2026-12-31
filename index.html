@@ -241,18 +241,35 @@
   }
   function speakWish() {
     if (!soundOn || !window.speechSynthesis) return false;
-    const say = (text, lang) => {
+    const lines = [
+      ['ಹೊಸ ವರ್ಷದ ಶುಭಾಶಯಗಳು, ಕೋಮಲಾ.', 'kn-IN'],
+      ['Happy New Year, Komala! Wishing you joy, good health and success in 2027.', 'en-IN']
+    ];
+    const voices = speechSynthesis.getVoices();
+    function make(text, lang) {
       const u = new SpeechSynthesisUtterance(text);
-      u.lang = lang; u.rate = .92; u.pitch = 1.05; u.volume = .9;
-      const voices = speechSynthesis.getVoices();
-      const v = voices.find(x => x.lang === lang) || voices.find(x => x.lang?.startsWith(lang.slice(0, 2)));
+      u.lang = lang; u.rate = .92; u.pitch = 1.05; u.volume = 1;
+      const v = voices.find(x => x.lang === lang) || voices.find(x => x.lang?.toLowerCase().startsWith(lang.slice(0, 2).toLowerCase()));
       if (v) u.voice = v;
-      speechSynthesis.speak(u);
-    };
-    speechSynthesis.cancel();
-    say('ಹೊಸ ವರ್ಷದ ಶುಭಾಶಯಗಳು, ಕೋಮಲಾ.', 'kn-IN');
-    setTimeout(() => say('Happy New Year, Komala! Wishing you joy, good health and success in 2027.', 'en-IN'), 2600);
-    return true;
+      return u;
+    }
+    try {
+      speechSynthesis.cancel();
+      let started = false;
+      lines.forEach(([text, lang]) => {
+        const u = make(text, lang);
+        u.onstart = () => { started = true; };
+        u.onerror = () => {};
+        speechSynthesis.speak(u);
+      });
+      setTimeout(() => { if (!started) { try { speechSynthesis.cancel(); } catch {} fallbackChime(); } }, 900);
+      return true;
+    } catch {
+      return false;
+    }
+  }
+  function fallbackChime() {
+    [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(f, i * .14, 1.1, 'sine', .14));
   }
   function playCrackle() {
     if (!soundOn) return;
@@ -268,7 +285,7 @@
   let chimed = false;
   function wishOnce() {
     if (chimed) return; chimed = true;
-    if (!speakWish()) [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(f, i * .14, 1.1, 'sine', .14));
+    if (!speakWish()) fallbackChime();
   }
   if (window.speechSynthesis) speechSynthesis.getVoices();
   if (window.speechSynthesis) speechSynthesis.onvoiceschanged = () => speechSynthesis.getVoices();
@@ -330,6 +347,7 @@
     const r = hero.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
     if (reduce) burst(x, y); else launch(x, y);
   });
+  hero.addEventListener('click', wishOnce);
 
   function frame() {
     ctx.fillStyle = 'rgba(11,16,38,.22)'; ctx.fillRect(0, 0, W, H);
